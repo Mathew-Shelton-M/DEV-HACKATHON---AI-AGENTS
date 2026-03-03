@@ -1,0 +1,5 @@
+Algebra requires understanding of arithmetic, fractions, variables, and equations.
+
+Calculus requires strong foundations in algebra, trigonometry, limits, and functions.
+
+Students struggling in calculus often lack understanding in algebraic manipulation.

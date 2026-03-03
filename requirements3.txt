@@ -1,0 +1,126 @@
+# orchestrator # orchestrator.py
+
+# from pydantic import BaseModel
+# from langchain_community.chat_models import ChatOllama
+# from langchain_core.prompts import ChatPromptTemplate
+# from langchain_core.output_parsers import PydanticOutputParser
+# from vector import retrieve_context, store_learning_record
+
+# # -----------------------------
+# # SHARED LLM
+# # -----------------------------
+# llm = ChatOllama(model="llama3", temperature=0)
+
+# # -----------------------------
+# # DIAGNOSTIC AGENT
+# # -----------------------------
+# class LearningDiagnosticResponse(BaseModel):
+#     topic: str
+#     prerequisite_concepts: list[str]
+#     detected_weak_concepts: list[str]
+#     root_cause_analysis: str
+#     recommended_micro_interventions: list[str]
+
+
+# diagnostic_parser = PydanticOutputParser(
+#     pydantic_object=LearningDiagnosticResponse
+# )
+
+# diagnostic_prompt = ChatPromptTemplate.from_template(
+# """
+# You are a Concept Dependency & Root Cause Analysis Agent.
+
+# Context:
+# {context}
+
+# Return ONLY structured JSON:
+# {format_instructions}
+
+# User Query:
+# {query}
+# """
+# )
+
+# diagnostic_chain = diagnostic_prompt.partial(
+#     format_instructions=diagnostic_parser.get_format_instructions()
+# ) | llm
+
+
+# # -----------------------------
+# # ADAPTIVE CHALLENGE AGENT
+# # -----------------------------
+# adaptive_prompt = ChatPromptTemplate.from_template(
+# """
+# You are an Adaptive Challenge Agent.
+
+# Diagnostic Report:
+# {diagnostic}
+
+# Learner History:
+# {history}
+
+# Generate next adaptive challenge.
+
+# Output Format:
+# Concept Focus:
+# Detected Weakness:
+# Difficulty Level:
+# Next Adaptive Challenge:
+# Reasoning:
+# """
+# )
+
+# adaptive_chain = adaptive_prompt | llm
+
+
+# # -----------------------------
+# # ORCHESTRATION LOOP
+# # -----------------------------
+# while True:
+
+#     print("\n============================")
+
+#     query = input("Student request (q to quit): ")
+
+#     if query.lower() == "q":
+#         break
+
+#     # 1️⃣ Retrieve memory context
+#     context = retrieve_context(query)
+
+#     # 2️⃣ Run Diagnostic Agent
+#     diagnostic_response = diagnostic_chain.invoke({
+#         "query": query,
+#         "context": context
+#     })
+
+#     try:
+#         structured_diag = diagnostic_parser.parse(
+#             diagnostic_response.content
+#         )
+
+#         print("\n--- Diagnostic Output ---\n")
+#         print(structured_diag)
+
+#         # Store diagnostic result in memory
+#         store_learning_record(str(structured_diag))
+
+#     except Exception as e:
+#         print("Diagnostic Parsing Error:", e)
+#         print(diagnostic_response.content)
+#         continue
+
+#     # 3️⃣ Retrieve updated history
+#     history = retrieve_context(query)
+
+#     # 4️⃣ Run Adaptive Agent
+#     adaptive_result = adaptive_chain.invoke({
+#         "diagnostic": structured_diag,
+#         "history": history
+#     })
+
+#     print("\n--- Adaptive Challenge Generated ---\n")
+#     print(adaptive_result.content)
+
+#     # Store adaptive result too
+#     store_learning_record(adaptive_result.content)
